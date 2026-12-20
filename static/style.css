@@ -1,117 +1,248 @@
-/* Estilos para o corpo da página */
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #7e7e7e;
-}
-
-/* Estilos para a barra de navegação */
-.bg-warning {
-    background-color: rgb(0, 0, 0) !important;
-}
-
-.navbar-light {
-    color: black;
-}
-
-/* Estilos para os links na barra de navegação */
-.navbar-nav .nav-link {
-    color: rgb(255, 253, 253) !important; /* Cor dos links da navbar */
-}
-
-/* Estilos para o container principal */
-.container {
-    max-width: 600px;
+/* Estilos da página de chat (depende das variáveis de estilo.css) */
+.chat-container {
+    max-width: 760px;
     margin: 20px auto;
-    background-color: rgb(0, 0, 0);
+    background-color: var(--athena-preto);
     border-radius: 5px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     padding: 20px;
+    color: #ffffff;
 }
 
-/* Estilos para a caixa de chat */
+/* Progresso do dia (link para o painel) */
+.chat-progresso {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border: 1px solid #333333;
+    border-radius: 5px;
+    color: #ffffff;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.chat-progresso:hover {
+    color: #ffffff;
+    border-color: var(--athena-amarelo);
+}
+
+.chat-progresso-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-progresso .progress {
+    display: inline-flex;
+    width: 120px;
+    height: 8px;
+    background-color: #333333;
+}
+
+.chat-progresso .progress-bar {
+    background-color: var(--athena-amarelo);
+}
+
+.xp-toast {
+    position: absolute;
+    right: 12px;
+    top: -14px;
+    padding: 2px 10px;
+    border-radius: 35px;
+    background: var(--athena-amarelo);
+    color: var(--athena-preto);
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.xp-toast.visivel {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.chat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.chat-title {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.chat-toolbar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-toolbar-actions .form-select {
+    width: auto;
+}
+
+/* Caixa de mensagens */
 .chat-box {
-    height: 300px;
+    height: 55vh;
+    min-height: 300px;
     overflow-y: auto;
     margin-bottom: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
     padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-/* Estilos para mensagens do usuário */
+.user-message,
+.bot-message,
+.error-message {
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: var(--athena-preto);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 90%;
+}
+
 .user-message {
-    background-color: #fdcf28;
-    padding: 5px 10px;
-    border-radius: 5px;
-    margin-bottom: 5px;
+    background-color: var(--athena-amarelo);
+    align-self: flex-end;
 }
 
-/* Estilos para mensagens do bot */
 .bot-message {
-    background-color: #f2f2f2;
-    padding: 5px 10px;
-    border-radius: 5px;
-    margin-bottom: 5px;
+    background-color: var(--athena-claro);
+    align-self: flex-start;
 }
 
-/* Estilos para os botões */
-:root {
-    --black: #000000;
-    --grey: #7e7e7e;
+.error-message {
+    background-color: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    align-self: stretch;
+    max-width: none;
 }
 
-.input-group-append .btn {
-    outline: none;
+/* Destaques das correções feitas pela Athena */
+.bot-message .erro {
+    color: #b02a37;
+    text-decoration-thickness: 2px;
+}
+
+.bot-message .correcao {
+    background-color: rgba(253, 207, 40, 0.55);
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+.bot-message a {
+    color: #0b5ed7;
+}
+
+/* Indicador de digitação */
+.typing-indicator {
+    color: var(--athena-claro);
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.typing-indicator .dots span {
+    animation: piscar 1.4s infinite both;
+}
+
+.typing-indicator .dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-indicator .dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes piscar {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+}
+
+.chat-notice {
+    font-size: 0.85rem;
+    color: var(--athena-amarelo);
+}
+
+/* Formulário de envio */
+.chat-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-form textarea {
+    resize: none;
+    max-height: 160px;
+}
+
+.chat-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.chat-buttons .btn {
     height: 40px;
-    text-align: center;
-    width: 120px;
+    min-width: 120px;
     border-radius: 35px;
-    background: #fff; /* Fundo padrão */
-    border: 2px solid var(--black); /* Contorno com variável --Black */
-    color: var(--black); /* Cor do texto com variável --Black */
+    background: #ffffff;
+    border: 2px solid var(--athena-preto);
+    color: var(--athena-preto);
     letter-spacing: 1px;
-    text-shadow: 0;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: bold;
-    cursor: pointer;
     transition: all 0.25s ease;
 }
 
-.input-group-append .btn:hover {
-    color: white; /* Cor do texto ao passar o mouse */
-    background: var(--grey); /* Fundo ao passar o mouse */
+.chat-buttons .btn:hover:not(:disabled) {
+    color: #ffffff;
+    background: var(--athena-cinza);
 }
 
-.input-group-append .btn:active {
+.chat-buttons .btn:active:not(:disabled) {
     letter-spacing: 2px;
 }
 
-.input-group-append .btn.onclic {
-    width: 40px;
-    border-color: var(--black);
-    border-width: 3px;
-    font-size: 0;
-    border-left-color: var(--grey);
-    animation: rotating 2s 0.25s linear infinite;
+.chat-buttons .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
-.input-group-append .btn.onclic:after {
-    content: "";
+.chat-buttons .btn.listening {
+    background: var(--athena-amarelo);
 }
 
-.input-group-append .btn.onclic:hover {
-    color: var(--grey);
-    background: #7e7e7e(181, 194, 0); /* Fundo ao clicar e passar o mouse */
-}
+@media (max-width: 575.98px) {
+    .chat-container {
+        margin: 0;
+        border-radius: 0;
+        padding: 14px;
+    }
 
-.input-group-append .btn.validate {
-    font-size: 10px;
-    color: white;
-    background: var(--grey); /* Fundo do botão de validação */
-}
+    .chat-box {
+        height: 60vh;
+    }
 
-.input-group-append .btn.validate:after {
-    font-family: 'FontAwesome';
-    content: "\f00c";
+    .chat-buttons .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 11px;
+    }
 }

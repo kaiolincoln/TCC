@@ -1,148 +1,70 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <!-- Meta tags Obrigatórias -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% extends "base.html" %}
 
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+{% block title %}Athena - Chat {{ idioma.nome|capitalize }}{% endblock %}
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% endblock %}
 
-    <!-- Estilo customizado -->
-    <link rel="stylesheet" type="text/css" href="/static/style.css">
+{% block content %}
+<div class="chat-container" id="chat"
+     data-endpoint="{{ url_for('chat.enviar', slug=idioma.slug) }}"
+     data-reset-endpoint="{{ url_for('chat.reiniciar', slug=idioma.slug) }}"
+     data-login-url="{{ url_for('auth.entrar', next=request.path) }}"
+     data-voz="{{ idioma.codigo_voz }}">
 
-    <title>Project - Athenas</title>
-</head>
-<body>
-    
-<header><!-- início Cabeçalho -->
-  <nav class="navbar navbar-expand-sm navbar-light bg-warning">
-    <div class="container">
-      
-      <a href="#" class="navbar-brand">
-        <img src="/static/img/V.png" width="100">
-      </a>
+  <a href="{{ url_for('principal.painel') }}" class="chat-progresso" id="chat-progresso"
+     title="Ver meu painel de progresso">
+    <span>Sequência: <strong id="progresso-sequencia">{{ resumo.sequencia }}</strong> <span id="progresso-dias">{{ 'dia' if resumo.sequencia == 1 else 'dias' }}</span></span>
+    <span class="chat-progresso-meta">
+      Hoje: <strong id="progresso-xp">{{ resumo.xp_hoje }}</strong>/<span id="progresso-meta">{{ resumo.meta }}</span> XP
+      <span class="progress" role="progressbar" aria-label="Progresso da meta diária"
+            aria-valuenow="{{ resumo.meta_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <span class="progress-bar" id="progresso-barra" style="width: {{ resumo.meta_pct }}%"></span>
+      </span>
+    </span>
+    <span class="xp-toast" id="xp-toast" aria-live="polite"></span>
+  </a>
 
-      <div class="collapse navbar-collapse" id="nav-principal">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item">
-            <a href="/" class="nav-link">Home</a>
-          </li>
-          <li class="nav-item">
-            <a href="/chat" class="nav-link">Chat Inglês</a>
-          </li>
-          <li class="nav-item">
-            <a href="/chatESP" class="nav-link">Chat Espanhol</a>
-          </li>
-          <li class="nav-item">
-            <a href="/chatMAND" class="nav-link">Chat Mandarim</a>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </nav>
-</header><!--/fim Cabeçalho -->
-
-<div class="container">
-  <div class="chat-box" id="chat-box">
-    <div class="bot-message">
-      Olá! Sou Athena. Digite sobre o que quer conversar (Em Inglês).
+  <div class="chat-toolbar">
+    <h1 class="chat-title">Chat {{ idioma.nome|capitalize }}</h1>
+    <div class="chat-toolbar-actions">
+      <label for="nivel" class="visually-hidden">Seu nível</label>
+      <select id="nivel" class="form-select form-select-sm" aria-label="Seu nível no idioma">
+        {% for valor, (rotulo, _) in niveis.items() %}
+        <option value="{{ valor }}"{% if valor == nivel_atual %} selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+      <button id="button-reiniciar" type="button" class="btn btn-sm btn-outline-light">Reiniciar conversa</button>
     </div>
   </div>
-  <div class="input-group mb-3">
-    <input type="text" id="user-input" class="form-control" placeholder="Digite sua mensagem...">
-    <div class="input-group-append">
-      <button id="button-enviar" class="btn btn-outline-secondary" onclick="enviarMensagem()">Enviar</button>
-      <button id="button-falar" class="btn btn-outline-secondary" onclick="iniciarReconhecimentoVoz()">Falar</button>
-      <button id="button-ouvir" class="btn btn-outline-secondary" onclick="ouvirResposta()">Ouvir Resposta</button>
-    </div>
+
+  <div class="chat-box" id="chat-box" role="log" aria-live="polite" aria-label="Mensagens da conversa">
+    <div class="bot-message">{{ idioma.saudacao }}</div>
   </div>
+
+  <div id="digitando" class="typing-indicator" hidden>
+    Athena está digitando<span class="dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>
+
+  <p id="aviso-voz" class="chat-notice" hidden>
+    Seu navegador não suporta reconhecimento de voz. Experimente o Google Chrome ou o Microsoft Edge.
+  </p>
+
+  <form id="chat-form" class="chat-form" autocomplete="off">
+    <label for="user-input" class="visually-hidden">Sua mensagem</label>
+    <textarea id="user-input" class="form-control" rows="1" maxlength="2000"
+              placeholder="Digite sua mensagem... (Enter envia, Shift+Enter quebra linha)"></textarea>
+    <div class="chat-buttons">
+      <button id="button-enviar" type="submit" class="btn">Enviar</button>
+      <button id="button-falar" type="button" class="btn">Falar</button>
+      <button id="button-ouvir" type="button" class="btn">Ouvir resposta</button>
+    </div>
+  </form>
 </div>
+{% endblock %}
 
-<script>
-$(function() {
-  $('#button-enviar').click(function() {
-    $(this).addClass('onclic', 250, validate);
-  });
-
-  function validate() {
-    setTimeout(function() {
-      $('#button-enviar').removeClass('onclic');
-      $('#button-enviar').addClass('validate', 450, callback);
-    }, 2250);
-  }
-
-  function callback() {
-    setTimeout(function() {
-      $('#button-enviar').removeClass('validate');
-    }, 1250);
-  }
-});
-
-function enviarMensagem() {
-  var mensagem = document.getElementById("user-input").value;
-  document.getElementById("user-input").value = "";
-
-  var xhr = new XMLHttpRequest();
-  xhr.open("POST", "/send_message", true);
-  xhr.setRequestHeader("Content-Type", "application/json");
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      var resposta = JSON.parse(xhr.responseText);
-      adicionarMensagem(resposta["content"], "bot-message");
-    }
-  };
-  var data = JSON.stringify({ "mensagem": mensagem });
-  xhr.send(data);
-  adicionarMensagem(mensagem, "user-message");
-}
-
-function adicionarMensagem(mensagem, classe) {
-  var chatBox = document.getElementById("chat-box");
-  var mensagemDiv = document.createElement("div");
-  mensagemDiv.className = classe;
-  mensagemDiv.innerHTML = mensagem;
-
-  chatBox.appendChild(mensagemDiv);
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
-
-function falarTexto(texto) {
-  var synth = window.speechSynthesis;
-  var utterance = new SpeechSynthesisUtterance(texto);
-  utterance.lang = 'en-US';
-  synth.speak(utterance);
-}
-
-function iniciarReconhecimentoVoz() {
-  var recognition = new webkitSpeechRecognition();
-  recognition.lang = 'en-US, PT-BR';
-
-  recognition.onresult = function(event) {
-    var resultado = event.results[0][0].transcript;
-    document.getElementById("user-input").value = resultado;
-    enviarMensagem();
-  }
-
-  recognition.start();
-}
-
-function ouvirResposta() {
-  var mensagensBot = document.querySelectorAll(".bot-message");
-  var ultimaMensagem = mensagensBot[mensagensBot.length - 1].textContent;
-
-  if (ultimaMensagem.trim() !== "") {
-    falarTexto(ultimaMensagem);
-  }
-}
-</script>
-
-<!-- Importe o script de reconhecimento de fala do Webkit -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/webkitSpeechRecognition/0.1.0/webkitSpeechRecognition.min.js"></script>
-
-</body>
-</html>
+{% block scripts %}
+<script id="historico-inicial" type="application/json">{{ historico|tojson }}</script>
+<script src="{{ url_for('static', filename='chat.js') }}"></script>
+{% endblock %}

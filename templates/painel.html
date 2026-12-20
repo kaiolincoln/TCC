@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Athena - Meu painel{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='painel.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set ingles = idiomas|selectattr('slug', 'equalto', 'ingles')|first %}
+<div class="container painel">
+  <div class="painel-cabecalho">
+    <div>
+      <h1 class="h3 mb-1">Olá, {{ usuario.nome.split()[0] }}!</h1>
+      <p class="mb-0 text-secondary-light">
+        Nível {{ niveis[usuario.nivel][0]|lower }} · meta {{ metas[usuario.meta_diaria_xp]|lower }} de {{ resumo.meta }} XP por dia
+      </p>
+    </div>
+    <a href="{{ url_for('chat.pagina', slug=ingles.slug) }}" class="btn btn-athena btn-athena-destaque">Praticar inglês agora</a>
+  </div>
+
+  {% if resumo.xp_total == 0 %}
+  <div class="painel-card painel-vazio">
+    <h2 class="h5">Sua jornada começa aqui</h2>
+    <p class="mb-0">
+      Cada mensagem respondida pela Athena vale {{ xp_por_mensagem }} XP. Estude todos os dias para manter sua sequência
+      e bater a meta diária.
+    </p>
+  </div>
+  {% endif %}
+
+  <section class="painel-stats" aria-label="Resumo do progresso">
+    <div class="painel-card stat">
+      <span class="stat-rotulo">Sequência</span>
+      <span class="stat-valor">{{ resumo.sequencia }} {{ 'dia' if resumo.sequencia == 1 else 'dias' }}</span>
+      <span class="stat-detalhe">Recorde: {{ resumo.recorde }} {{ 'dia' if resumo.recorde == 1 else 'dias' }}</span>
+    </div>
+    <div class="painel-card stat">
+      <span class="stat-rotulo">Meta de hoje</span>
+      <span class="stat-valor">{{ resumo.xp_hoje }} / {{ resumo.meta }} XP</span>
+      <div class="progress meta-progress" role="progressbar" aria-label="Progresso da meta diária"
+           aria-valuenow="{{ resumo.meta_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ resumo.meta_pct }}%"></div>
+      </div>
+      <span class="stat-detalhe">{{ 'Meta batida!' if resumo.meta_batida else 'Faltam %d XP'|format(resumo.meta - resumo.xp_hoje) }}</span>
+    </div>
+    <div class="painel-card stat">
+      <span class="stat-rotulo">XP total</span>
+      <span class="stat-valor">{{ resumo.xp_total }}</span>
+      <span class="stat-detalhe">{{ resumo.dias_estudados }} {{ 'dia estudado' if resumo.dias_estudados == 1 else 'dias estudados' }}</span>
+    </div>
+    <div class="painel-card stat">
+      <span class="stat-rotulo">Mensagens</span>
+      <span class="stat-valor">{{ resumo.mensagens_total }}</span>
+      <span class="stat-detalhe">respondidas pela Athena</span>
+    </div>
+  </section>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <section class="painel-card h-100">
+        <h2 class="h6 painel-titulo">Últimos 7 dias</h2>
+        <div class="grafico-semana" role="img"
+             aria-label="XP por dia nos últimos 7 dias: {% for d in resumo.ultimos_7_dias %}{{ d.rotulo }} {{ d.xp }} XP{{ ', ' if not loop.last }}{% endfor %}">
+          {% for d in resumo.ultimos_7_dias %}
+          <div class="grafico-coluna">
+            <span class="grafico-valor">{{ d.xp if d.xp else '' }}</span>
+            <div class="grafico-trilho">
+              <div class="grafico-barra{{ ' meta-batida' if d.meta_batida }}" style="height: {{ d.altura_pct }}%"></div>
+            </div>
+            <span class="grafico-rotulo">{{ d.rotulo }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="legenda mb-0"><span class="legenda-cor meta-batida"></span> dia com meta batida</p>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="painel-card h-100">
+        <h2 class="h6 painel-titulo">Atividade nas últimas 12 semanas</h2>
+        <div class="calendario" role="img" aria-label="Calendário de dias estudados nas últimas 12 semanas">
+          {% for d in resumo.calendario %}
+          <span class="calendario-dia nivel-{{ d.nivel }}" title="{{ d.dia.strftime('%d/%m/%Y') }}: {{ d.xp }} XP"></span>
+          {% endfor %}
+        </div>
+        <p class="legenda mb-0">
+          Menos
+          {% for n in range(5) %}<span class="calendario-dia nivel-{{ n }}"></span>{% endfor %}
+          Mais
+        </p>
+      </section>
+    </div>
+
+    <div class="col-lg-6">
+      <section class="painel-card h-100">
+        <h2 class="h6 painel-titulo">Prática por idioma</h2>
+        {% if resumo.por_idioma %}
+        <ul class="lista-limpa">
+          {% for item in resumo.por_idioma %}
+          <li class="lista-linha">
+            <a href="{{ url_for('chat.pagina', slug=item.idioma.slug) }}">{{ item.idioma.nome|capitalize }}</a>
+            <span>{{ item.mensagens }} {{ 'mensagem' if item.mensagens == 1 else 'mensagens' }} · {{ item.xp }} XP</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mb-0 text-secondary-light">Nenhuma conversa ainda.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-6">
+      <section class="painel-card h-100">
+        <h2 class="h6 painel-titulo">Atividades recentes</h2>
+        {% if resumo.recentes %}
+        <ul class="lista-limpa">
+          {% for item in resumo.recentes %}
+          <li class="lista-linha">
+            <span>{{ item.descricao }} <small class="text-secondary-light">{{ item.quando.strftime('%d/%m %H:%M') }}</small></span>
+            <span class="xp-badge">+{{ item.xp }} XP</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mb-0 text-secondary-light">Suas atividades aparecerão aqui.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-12">
+      <section class="painel-card">
+        <h2 class="h6 painel-titulo">Preferências de estudo</h2>
+        <form action="{{ url_for('principal.preferencias') }}" method="post" class="row g-3 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-5">
+            <label for="meta_diaria_xp" class="form-label">Meta diária</label>
+            <select id="meta_diaria_xp" name="meta_diaria_xp" class="form-select">
+              {% for valor, rotulo in metas.items() %}
+              <option value="{{ valor }}"{% if valor == usuario.meta_diaria_xp %} selected{% endif %}>
+                {{ rotulo }}: {{ valor }} XP ({{ (valor / xp_por_mensagem)|round(0, 'ceil')|int }} mensagens)
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="nivel" class="form-label">Seu nível</label>
+            <select id="nivel" name="nivel" class="form-select">
+              {% for valor, (rotulo, _) in niveis.items() %}
+              <option value="{{ valor }}"{% if valor == usuario.nivel %} selected{% endif %}>{{ rotulo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-athena w-100">Salvar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

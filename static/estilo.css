@@ -1,169 +1,135 @@
-body, html {
-    margin: 0;
-    padding: 0;
+/* Estilos base compartilhados (navbar e página inicial) */
+:root {
+    --athena-preto: #000000;
+    --athena-cinza: #7e7e7e;
+    --athena-amarelo: #fdcf28;
+    --athena-claro: #f2f2f2;
 }
 
-#home {
-    padding-bottom: 80px;
-    background: #7e7e7e;
-    color: rgb(0, 0, 0);
-}
-
-.bg-warning {
-    background-color: rgb(0, 0, 0) !important;
-}
-
-.navbar-light .navbar-nav .nav-link {
-    color: rgb(255, 255, 255);
-    transition: color 0.3s ease; /* Adiciona uma transição suave para a mudança de cor */
-}
-
-.navbar-light .navbar-nav .nav-link:hover {
-    color: rgb(255, 255, 255); /* Mantém a cor branca ao passar o mouse */
-}
-
-/* Adicione esta regra para remover o efeito de hover nos links */
-.navbar-light .navbar-nav .nav-link:hover {
-    color: inherit; /* Mantém a cor padrão ao passar o mouse */
-}
-
-.caixa {
-    padding: 60px 0;
-    border: 1px solid #e5e5e5;
-}
-
-* {
-    padding: 0;
-    margin: 0;
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
-.form-image {
-    width: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #ffffe4;
-    padding: 1rem;
+html,
+body {
+    margin: 0;
+    padding: 0;
 }
 
-.form-image {
-    width: 40rem;
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--athena-cinza);
+    min-height: 100vh;
 }
 
-.form {
-    width: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    background-color: #fff;
-    padding: 3rem;
+/* Barra de navegação */
+.navbar-athena {
+    background-color: var(--athena-preto);
 }
 
-.form-header {
-    margin-bottom: 3rem;
-    display: flex;
-    justify-content: space-between;
+.navbar-athena .nav-link {
+    color: #ffffff;
+    transition: color 0.3s ease;
 }
 
-.form-header h1::after {
-    content: '';
-    display: block;
-    width: 5rem;
-    height: 0.3rem;
-    background-color: #f5f4f4;
-    margin: 0 auto;
-    position: absolute;
-    border: 10px;
+.navbar-athena .nav-link:hover,
+.navbar-athena .nav-link:focus,
+.navbar-athena .nav-link.active {
+    color: var(--athena-amarelo);
 }
 
-.input-group {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding: 1rem 0;
+/* Página inicial */
+#home {
+    padding: 40px 0 80px;
+    color: var(--athena-preto);
 }
 
-.input-box {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 1.1rem;
+#home img {
+    max-height: 520px;
 }
 
-.input-box input {
-    margin: 0.6rem 0;
-    border: none;
-    border-radius: 10px;
-    box-shadow: 1px 1px 6px #fafafb;
-    color: #000000; /* Defina a cor do texto padrão */
+/* Botão no estilo da Athena */
+.btn-athena {
+    border-radius: 35px;
+    background: #ffffff;
+    border: 2px solid var(--athena-preto);
+    color: var(--athena-preto);
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: all 0.25s ease;
 }
 
-.input-box input:hover {
-    background-color: #fbf9f975;
-    color: #000000; /* Mantém a cor do texto ao passar o mouse */
-}
-
-.input-box input:focus-visible {
-    outline: 1px solid #6c63ff;
-}
-
-.input-box label,
-.gender-title h6 {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #000000;
-}
-
-.input-box input::placeholder {
-    color: #000000;
-}
-
-.gender-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.62rem;
-    padding: 0 0.5rem;
-}
-
-.gender-input {
-    display: flex;
-    align-items: center;
-}
-
-.gender-input label {
-    font-size: 0.81rem; /* Corrigido para 0.81rem */
-    font-weight: 600;
+.btn-athena:hover,
+.btn-athena:focus-visible {
+    background: var(--athena-preto);
+    border-color: var(--athena-preto);
     color: #ffffff;
 }
 
-@media screen and (max-width: 1330px) { /* Corrigido para max-width */
-    .form-image {
-        display: none; /* Corrigido de "nome" para "none" */
-    }
-    .form {
-        width: 100%;
-    }
+.btn-athena-destaque {
+    background: var(--athena-amarelo);
 }
 
-@media screen and (max-width: 1064px) { /* Corrigido para max-width */
-    .input-group {
-        flex-direction: column;
-        overflow: scroll;
-        flex-wrap: nowrap;
-        max-height: 10rem;
-        padding-right: 5rem;
+.navbar-athena .dropdown-toggle {
+    border: 0;
+    text-decoration: none;
+}
+
+.text-secondary-light {
+    color: #c9c9c9;
+}
+
+.home-beneficios {
+    padding-left: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.home-beneficios li {
+    margin-bottom: 0.35rem;
+}
+
+/* Mensagens de feedback (flash) */
+.flash-container {
+    max-width: 760px;
+    padding-top: 16px;
+}
+
+.flash-container .alert {
+    margin-bottom: 8px;
+}
+
+/* Login e cadastro */
+.auth-container {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 28px;
+    background-color: var(--athena-preto);
+    color: #ffffff;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.auth-container a {
+    color: var(--athena-amarelo);
+}
+
+.auth-container .form-text {
+    color: #c9c9c9;
+}
+
+@media (max-width: 767.98px) {
+    .navbar-athena .nav-item .btn-athena {
+        margin: 6px 0 10px;
     }
 
-    .gender-inputs {
-        margin-top: 2rem; /* Corrigido de "margin-top" para "margin-top" */
+    #home {
+        padding-top: 24px;
+        text-align: center;
     }
 
-    .gender-group {
-        flex-direction: column;
-    }
-
-    .gender-input {
-        margin-top: 0.5rem;
+    #home .d-flex {
+        justify-content: center;
     }
 }

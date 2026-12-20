@@ -1,73 +1,41 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-  <head>
-    <!-- Meta tags Obrigatórias -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% extends "base.html" %}
 
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+{% block title %}Athena - Prática de idiomas com IA{% endblock %}
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
-
-    <!-- Estilo customizado -->
-    <link rel="stylesheet" type="text/css" href="/static/estilo.css">
-
-    <title>Project - Athenas</title>
-  </head>
-  <body>
-    
-    <header><!-- inicio Cabecalho -->
-      <nav class="navbar navbar-expand-sm navbar-light bg-warning">
-        <div class="container">
-          
-          <a href="#" class="navbar-brand">
-            <img src="/static/img/V.png" width="100">
-          </a>
-
-          <div class="collapse navbar-collapse" id="nav-principal">
-            <ul class="navbar-nav ml-auto">
-              <li class="nav-item">
-                <a href= "/" class="nav-link">Home</a>
-              </li>
-              <li class="nav-item">
-                <a href="/chat" class="nav-link">Chat Ingles</a>
-              </li>
-      
-              <li class="nav-item">
-                <a href="/chatESP" class="nav-link">Chat Espanhol</a>
-              </li>
-              <li class="nav-item">
-                <a href="/chatMAND" class="nav-link">Chat Mandarim</a>
-              </li>
-            </ul>
-          </div>
-
+{% block content %}
+<section id="home">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h1 class="display-4">Bem-vindos</h1>
+        <p class="lead">
+          Me chamo Athena e estou disposta a auxiliar sua jornada em aprender novos idiomas.
+        </p>
+        {% if usuario %}
+        <p>Continue de onde parou e acompanhe sua sequência de estudos no painel.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('principal.painel') }}" class="btn btn-athena btn-athena-destaque">Ir para o meu painel</a>
+          {% for item in idiomas %}
+          <a href="{{ url_for('chat.pagina', slug=item.slug) }}" class="btn btn-athena">Praticar {{ item.nome }}</a>
+          {% endfor %}
         </div>
-      </nav>
-    </header><!--/fim Cabecalho -->
-
-    <section id="home"><!-- Início seção home -->
-      <div class="container">
-        <div class="row">
-          <div class="col-md-6 d-flex"><!-- Textos da seção -->
-            <div class="align-self-center">
-              <h1 class="display-4">Bem vindos</h1>
-              <p>
-                Me chamo Athena e estou disposta a auxiliar sua jornada em aprender novos idiomas.
-              </p>
-            </div>
-          </div><!--/fim textos da seção -->
-          <div class="col-md-6 d-none d-md-block">
-            <img src="/static/img/Athena3.png">
-          </div>
+        {% else %}
+        <ul class="home-beneficios">
+          <li>Converse com a Athena e receba correções explicadas em português.</li>
+          <li>Ganhe XP a cada mensagem e mantenha sua sequência de dias de estudo.</li>
+          <li>Defina uma meta diária e acompanhe sua evolução no painel.</li>
+        </ul>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('auth.cadastro') }}" class="btn btn-athena btn-athena-destaque">Começar grátis</a>
+          <a href="{{ url_for('auth.entrar') }}" class="btn btn-athena">Já tenho conta</a>
         </div>
+        {% endif %}
       </div>
-    </section><!--/fim seção home -->
-
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
-  </body>
-</html>
+      <div class="col-md-6 d-none d-md-block text-center">
+        <img src="{{ url_for('static', filename='img/Athena3.png') }}" class="img-fluid"
+             alt="Ilustração da Athena, a professora virtual de idiomas">
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
